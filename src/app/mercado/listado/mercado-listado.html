@@ -1,0 +1,246 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <p class="eyebrow">RA3 · Sesión S10 · CRUD con HttpClient</p>
+      <h1>Mercado</h1>
+      <p class="descripcion">
+        Productos de la categoría <strong>groceries</strong> de dummyjson.com. El listado usa
+        <code>httpResource</code> y todas las peticiones pasan por <code>MercadoService</code>.
+      </p>
+    </div>
+    <div class="acciones">
+      <button type="button" class="boton boton-secundario" (click)="recargar()">
+        Recargar listado
+      </button>
+    </div>
+  </header>
+
+  <div class="metricas">
+    <div class="metrica">
+      <dt>Productos en el listado</dt>
+      <dd>{{ total() }}</dd>
+    </div>
+    <div class="metrica metrica-alerta">
+      <dt>Reponer (stock &lt; 10)</dt>
+      <dd>{{ reponer() }}</dd>
+    </div>
+    <div class="metrica">
+      <dt>Estado de la petición</dt>
+      <dd class="estado-texto">
+        @if (cargando()) {
+          Cargando…
+        } @else if (error()) {
+          Error
+        } @else {
+          Listo
+        }
+      </dd>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cabecera">
+      <div>
+        <h2>Listado de groceries</h2>
+        <p>GET /products/category/groceries · búsqueda y orden con parámetros.</p>
+      </div>
+      <span class="chip">{{ productos().length }} visibles</span>
+    </div>
+
+    <div class="filtros filtros-mercado">
+      <label class="campo-filtro campo-busqueda">
+        <span>Buscar</span>
+        <input
+          type="search"
+          name="busqueda"
+          [(ngModel)]="termino"
+          (ngModelChange)="buscar($event)"
+          placeholder="pepper, apple, zzz…"
+          autocomplete="off"
+        />
+      </label>
+
+      <label class="campo-filtro">
+        <span>Ordenar por</span>
+        <select name="campo" [(ngModel)]="campo" (ngModelChange)="aplicarOrden()">
+          <option value="">Sin orden</option>
+          <option value="price">Precio</option>
+          <option value="title">Nombre</option>
+          <option value="stock">Stock</option>
+        </select>
+      </label>
+
+      <label class="campo-filtro">
+        <span>Dirección</span>
+        <select name="direccion" [(ngModel)]="direccion" (ngModelChange)="aplicarOrden()">
+          <option value="asc">Ascendente</option>
+          <option value="desc">Descendente</option>
+        </select>
+      </label>
+
+      <label class="campo-filtro">
+        <span>Cantidad</span>
+        <select name="cantidad" [(ngModel)]="cantidad" (ngModelChange)="aplicarOrden()">
+          <option [ngValue]="0">Todos</option>
+          <option [ngValue]="3">3</option>
+          <option [ngValue]="10">10</option>
+        </select>
+      </label>
+
+      <button type="button" class="boton boton-secundario boton-limpiar" (click)="limpiarFiltros()">
+        Limpiar
+      </button>
+    </div>
+
+    @if (cargando()) {
+      <div class="estado estado-cargando" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Cargando productos…</strong>
+          <p>Esperando la respuesta del servidor.</p>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="estado estado-error" role="alert">
+        <div>
+          <strong>No se pudo cargar el mercado</strong>
+          <p>{{ error() }}</p>
+        </div>
+        <button type="button" class="boton" (click)="recargar()">Reintentar</button>
+      </div>
+    } @else if (vacio()) {
+      <div class="estado estado-vacio">
+        <div>
+          <strong>No hay productos para mostrar</strong>
+          <p>
+            La búsqueda no devolvió resultados. No es un error: la API respondió 200 con total 0.
+          </p>
+        </div>
+        <button type="button" class="boton boton-secundario" (click)="limpiarFiltros()">
+          Ver todos
+        </button>
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla-mercado">
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Precio</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Cambiar stock</th>
+              <th scope="col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (producto of productos(); track producto.id) {
+              <tr>
+                <td>
+                  <a class="enlace-fila" [routerLink]="['/mercado', producto.id]">
+                    {{ producto.title }}
+                  </a>
+                  <span class="codigo">#{{ producto.id }}</span>
+                </td>
+                <td class="numero">{{ producto.price | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                <td class="numero">{{ producto.stock }}</td>
+                <td>
+                  @if (producto.stock < 10) {
+                    <span class="insignia insignia-alerta">Reponer</span>
+                  } @else {
+                    <span class="insignia insignia-ok">Disponible</span>
+                  }
+                </td>
+                <td>
+                  <div class="accion-stock">
+                    <label class="solo-lectores" [for]="'stock-' + producto.id">
+                      Nuevo stock de {{ producto.title }}
+                    </label>
+                    <input
+                      [id]="'stock-' + producto.id"
+                      type="number"
+                      min="0"
+                      [value]="producto.stock"
+                      #stockInput
+                    />
+                    <button
+                      type="button"
+                      class="boton boton-pequeno"
+                      (click)="cambiarStock(producto, stockInput.value)"
+                    >
+                      Cambiar
+                    </button>
+                  </div>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="boton boton-peligro boton-pequeno"
+                    (click)="eliminar(producto)"
+                  >
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="pie-tabla">
+        Mostrando {{ productos().length }} de {{ total() }} productos. El primer registro de la API
+        es Apple · 1.99 · stock 8.
+      </p>
+    }
+  </div>
+
+  <div class="panel">
+    <div class="panel-cabecera">
+      <div>
+        <h2>Alta de producto</h2>
+        <p>POST /products/add · la respuesta 201 actualiza el estado local.</p>
+      </div>
+    </div>
+
+    <form class="formulario formulario-mercado" (ngSubmit)="crear()">
+      <label class="campo">
+        <span>Nombre</span>
+        <input
+          type="text"
+          name="title"
+          [(ngModel)]="nuevo.title"
+          placeholder="Guayaba"
+          required
+        />
+      </label>
+
+      <label class="campo">
+        <span>Precio</span>
+        <input
+          type="number"
+          name="price"
+          [(ngModel)]="nuevo.price"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </label>
+
+      <label class="campo">
+        <span>Stock</span>
+        <input type="number" name="stock" [(ngModel)]="nuevo.stock" min="0" required />
+      </label>
+
+      <button type="submit" class="boton" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Agregar producto' }}
+      </button>
+    </form>
+
+    @if (aviso()) {
+      <p class="mensaje mensaje-ok" role="status">{{ aviso() }}</p>
+    }
+    @if (avisoError()) {
+      <p class="mensaje mensaje-error" role="alert">{{ avisoError() }}</p>
+    }
+  </div>
+</section>
