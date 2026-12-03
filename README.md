@@ -146,3 +146,33 @@ El trabajo se dividió por etapa; cada rama contiene un commit `T08: …`.
 ## Enlace del repositorio
 
 <https://github.com/Iryuu1/COM30-Taller07-Iglesias>
+
+## Taller 09 - Mercado con HttpClient
+
+Ruta /mercado cargada con loadChildren dentro del mismo repositorio del Taller 08. Consume la
+categoria groceries de <https://dummyjson.com> con provideHttpClient() y Angular 22.
+
+- src/app/mercado/mercado.service.ts es la unica puerta al servidor: expone el listado con
+  httpResource<ListaProductos> y el detalle/alta/cambio/eliminacion con get, post, patch y
+  delete tipados. Ningun componente inyecta HttpClient.
+- El listado envia q, sortBy, order y limit como parametros y muestra estados de cargando,
+  error, vacio y datos. El contador Reponer usa computed (stock < 10).
+- El detalle mercado/:id usa input.required<string>() y muestra el 404 como mensaje.
+- Las escrituras actualizan el estado local con la respuesta del servidor; dummyjson simula el
+  cambio y una recarga devuelve los datos originales.
+
+Endpoints usados:
+
+| Operacion | Peticion |
+| --- | --- |
+| Listado | GET /products/category/groceries?limit=0&select=title,price,stock |
+| Busqueda | GET /products/search?q=pepper |
+| Detalle | GET /products/26 |
+| Alta | POST /products/add |
+| Cambio | PATCH /products/16 |
+| Eliminacion | DELETE /products/42 |
+
+Verificacion: 
+px ng build termina sin errores y genera el chunk diferido mercado-routes.
+Evidencias del taller 09 en el PDF COM30_Taller09_Iglesias.pdf: tabla B, tabla C y capturas de
+F12 > Red del POST 201 (C8) y del GET 404 (C7).
