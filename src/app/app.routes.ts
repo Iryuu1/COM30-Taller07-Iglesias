@@ -34,6 +34,12 @@ export const routes: Routes = [
     title: 'Parcial 2 · Solicitud validada',
   },
   {
+    path: 'mercado',
+    loadChildren: () =>
+      import('./mercado/mercado.routes').then((modulo) => modulo.MERCADO_ROUTES),
+    title: 'Mercado · Productos',
+  },
+  {
     path: '**',
     component: NoEncontrada,
     title: 'Página no encontrada · Inventario',
