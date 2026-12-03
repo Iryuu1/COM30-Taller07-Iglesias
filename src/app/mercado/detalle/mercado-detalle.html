@@ -1,0 +1,66 @@
+<section class="pagina">
+  <nav class="migas" aria-label="Ruta de navegación">
+    <a routerLink="/mercado">Mercado</a>
+    <span aria-hidden="true">/</span>
+    <span>Detalle</span>
+  </nav>
+
+  @if (cargando()) {
+    <div class="panel estado-detalle" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <div>
+        <strong>Cargando detalle del producto…</strong>
+        <p>GET /products/{{ id() }}</p>
+      </div>
+    </div>
+  } @else if (error()) {
+    <div class="panel detalle-error" role="alert">
+      <p class="eyebrow">Error al consultar el producto</p>
+      <h1>No se pudo abrir el producto {{ id() }}</h1>
+      <p class="mensaje-error">{{ error() }}</p>
+      <p class="ayuda-error">
+        El servidor respondió con un error. El detalle muestra el mensaje y no deja la pantalla en
+        blanco.
+      </p>
+      <a class="boton" routerLink="/mercado">Volver al mercado</a>
+    </div>
+  } @else if (producto(); as p) {
+    <header class="encabezado-pagina">
+      <div>
+        <p class="eyebrow">Detalle · código {{ p.id }}</p>
+        <h1>{{ p.title }}</h1>
+        <p class="descripcion">{{ p.description }}</p>
+      </div>
+      <span class="chip">groceries</span>
+    </header>
+
+    <div class="panel detalle-grid">
+      <div class="dato">
+        <dt>Precio</dt>
+        <dd>{{ p.price | currency: 'USD' : 'symbol' : '1.2-2' }}</dd>
+      </div>
+      <div class="dato">
+        <dt>Stock</dt>
+        <dd>{{ p.stock }} unidades</dd>
+      </div>
+      <div class="dato">
+        <dt>Estado</dt>
+        <dd>
+          @if (p.stock < 10) {
+            <span class="insignia insignia-alerta">Reponer</span>
+          } @else {
+            <span class="insignia insignia-ok">Disponible</span>
+          }
+        </dd>
+      </div>
+      <div class="dato">
+        <dt>Categoría</dt>
+        <dd>{{ p.category ?? 'groceries' }}</dd>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <a class="boton boton-secundario" routerLink="/mercado">Volver al listado</a>
+    </div>
+  }
+</section>
