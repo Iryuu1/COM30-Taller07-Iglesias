@@ -1,0 +1,111 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <p class="eyebrow">RA3 · Sesión S11 · Token, interceptor y guard</p>
+      <h1>Ingreso al inventario</h1>
+      <p class="descripcion">
+        El inventario de la categoría <strong>groceries</strong> solo se muestra con una sesión
+        iniciada en <code>dummyjson.com/auth</code>. Use una cuenta de prueba para continuar.
+      </p>
+    </div>
+  </header>
+
+  @if (mensaje) {
+    <p class="mensaje mensaje-aviso" role="status">{{ mensaje }}</p>
+  }
+
+  <div class="ingreso-grid">
+    <section class="panel" aria-label="Formulario de ingreso">
+      <div class="panel-cabecera">
+        <div>
+          <h2>Datos de la sesión</h2>
+          <p>Usuario obligatorio y clave de 6 o más caracteres.</p>
+        </div>
+      </div>
+
+      <form class="formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+        <div class="campo">
+          <label for="username">Usuario</label>
+          <input
+            id="username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            placeholder="emilys"
+            [attr.aria-invalid]="mostrarError('username') ? 'true' : null"
+            aria-describedby="error-username"
+          />
+          @if (mostrarError('username')) {
+            <p id="error-username" class="error">El usuario es obligatorio.</p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="password">Clave</label>
+          <input
+            id="password"
+            type="password"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="emilyspass"
+            [attr.aria-invalid]="mostrarError('password') ? 'true' : null"
+            aria-describedby="error-password"
+          />
+          @if (mostrarError('password')) {
+            <p id="error-password" class="error">
+              @if (formulario.controls.password.hasError('required')) {
+                La clave es obligatoria.
+              } @else if (formulario.controls.password.hasError('minlength')) {
+                La clave debe tener 6 caracteres o más.
+              }
+            </p>
+          }
+        </div>
+
+        <div class="campo">
+          <label for="expiresInMins">Duración de la sesión</label>
+          <select id="expiresInMins" formControlName="expiresInMins">
+            <option [ngValue]="1">1 minuto (prueba C9)</option>
+            <option [ngValue]="30">30 minutos</option>
+            <option [ngValue]="60">60 minutos</option>
+          </select>
+          <p class="ayuda-campo">
+            El valor se envía como <code>expiresInMins</code> al servidor. Con 1 minuto puede
+            comprobar el cierre de sesión ante un 401.
+          </p>
+        </div>
+
+        <div class="acciones">
+          <button class="boton" type="submit" [disabled]="formulario.invalid || enviando()">
+            {{ enviando() ? 'Ingresando…' : 'Ingresar' }}
+          </button>
+        </div>
+
+        @if (error()) {
+          <p class="mensaje mensaje-error" role="alert">{{ error() }}</p>
+        }
+
+        @if (volver) {
+          <p class="ayuda-campo">Al ingresar volverá a <code>{{ volver }}</code>.</p>
+        }
+      </form>
+    </section>
+
+    <aside class="panel ingreso-ayuda" aria-label="Cuentas de prueba">
+      <div class="panel-cabecera">
+        <div>
+          <h2>Cuentas de prueba</h2>
+          <p>Datos publicados por la API de la clase.</p>
+        </div>
+      </div>
+      <div class="formulario">
+        <p><strong>Emily</strong><br /><code>emilys</code> / <code>emilyspass</code></p>
+        <p><strong>Michael</strong><br /><code>michaelw</code> / <code>michaelwpass</code></p>
+        <p class="ayuda-campo">
+          La ruta <code>/taller10/inventario</code> está protegida por un guard. Sin sesión,
+          redirige aquí con <code>?volver=</code>.
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>

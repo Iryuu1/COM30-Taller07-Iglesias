@@ -1,0 +1,21 @@
+.ingreso-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.ingreso-ayuda .formulario {
+  gap: 0.85rem;
+}
+
+.ingreso-ayuda p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+@media (max-width: 760px) {
+  .ingreso-grid {
+    grid-template-columns: 1fr;
+  }
+}
