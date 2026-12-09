@@ -40,6 +40,12 @@ export const routes: Routes = [
     title: 'Mercado · Productos',
   },
   {
+    path: 'taller10',
+    loadChildren: () =>
+      import('./taller10/taller10.routes').then((modulo) => modulo.TALLER10_ROUTES),
+    title: 'Taller 10 · Sesión protegida',
+  },
+  {
     path: '**',
     component: NoEncontrada,
     title: 'Página no encontrada · Inventario',
