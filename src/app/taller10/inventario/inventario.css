@@ -1,0 +1,44 @@
+.barra-sesion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.5rem;
+}
+
+.sesion-usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.sesion-usuario div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.sesion-usuario span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.avatar {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand) !important;
+  font-size: 0.82rem !important;
+  font-weight: 750;
+}
+
+.metrica-alerta dd {
+  color: var(--warning);
+}
+
+.numero {
+  font-variant-numeric: tabular-nums;
+}

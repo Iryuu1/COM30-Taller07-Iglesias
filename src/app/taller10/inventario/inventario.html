@@ -1,0 +1,126 @@
+<section class="pagina">
+  <header class="encabezado-pagina">
+    <div>
+      <p class="eyebrow">RA3 · Ruta protegida · httpResource + interceptor</p>
+      <h1>Inventario de groceries</h1>
+      <p class="descripcion">
+        Productos de la categoría <strong>groceries</strong> obtenidos con
+        <code>httpResource</code>. El token viaja en la cabecera
+        <code>Authorization</code> gracias al interceptor de sesión.
+      </p>
+    </div>
+    <div class="acciones">
+      <button type="button" class="boton boton-secundario" (click)="recargar()">
+        Recargar inventario
+      </button>
+    </div>
+  </header>
+
+  <section class="panel barra-sesion" aria-label="Sesión actual">
+    <div class="sesion-usuario">
+      <span class="avatar" aria-hidden="true">
+        {{ usuario()?.firstName?.charAt(0) }}{{ usuario()?.lastName?.charAt(0) }}
+      </span>
+      <div>
+        <strong>{{ usuario()?.firstName }} {{ usuario()?.lastName }}</strong>
+        <span>@{{ usuario()?.username }} · sesión iniciada</span>
+      </div>
+    </div>
+    <button type="button" class="boton boton-secundario" (click)="salir()">Salir</button>
+  </section>
+
+  <div class="metricas">
+    <div class="metrica">
+      <dt>Total en el inventario</dt>
+      <dd>{{ total() }}</dd>
+    </div>
+    <div class="metrica metrica-alerta">
+      <dt>Reponer (stock &lt; 10)</dt>
+      <dd>{{ reponer() }}</dd>
+    </div>
+    <div class="metrica">
+      <dt>Estado de la petición</dt>
+      <dd class="estado-texto">
+        @if (cargando()) {
+          Cargando…
+        } @else if (error()) {
+          Error
+        } @else {
+          Listo
+        }
+      </dd>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-cabecera">
+      <div>
+        <h2>Productos protegidos</h2>
+        <p>GET /auth/products/category/groceries?limit=0&amp;select=title,price,stock</p>
+      </div>
+      <span class="chip">{{ productos().length }} visibles</span>
+    </div>
+
+    @if (cargando()) {
+      <div class="estado estado-cargando" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <div>
+          <strong>Cargando inventario…</strong>
+          <p>Esperando la respuesta autenticada del servidor.</p>
+        </div>
+      </div>
+    } @else if (error()) {
+      <div class="estado estado-error" role="alert">
+        <div>
+          <strong>No se pudo cargar el inventario</strong>
+          <p>{{ error() }}</p>
+        </div>
+        <button type="button" class="boton" (click)="recargar()">Reintentar</button>
+      </div>
+    } @else if (vacio()) {
+      <div class="estado estado-vacio">
+        <div>
+          <strong>No hay productos para mostrar</strong>
+          <p>La API respondió 200 con una lista vacía.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="tabla-scroll">
+        <table class="tabla-equipos">
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col">Precio</th>
+              <th scope="col">Stock</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (producto of productos(); track producto.id) {
+              <tr>
+                <td>
+                  <span class="enlace-fila">{{ producto.title }}</span>
+                  <span class="codigo">#{{ producto.id }}</span>
+                </td>
+                <td class="numero">{{ producto.price | currency: 'USD' : 'symbol' : '1.2-2' }}</td>
+                <td class="numero">{{ producto.stock }}</td>
+                <td>
+                  @if (producto.stock < 10) {
+                    <span class="insignia insignia-alerta">Reponer</span>
+                  } @else {
+                    <span class="insignia insignia-ok">Disponible</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="pie-tabla">
+        Mostrando {{ productos().length }} de {{ total() }} productos. «Reponer» usa la condición
+        estricta <code>stock &lt; 10</code>.
+      </p>
+    }
+  </div>
+</section>
