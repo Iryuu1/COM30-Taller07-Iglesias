@@ -176,3 +176,71 @@ Verificacion:
 px ng build termina sin errores y genera el chunk diferido mercado-routes.
 Evidencias del taller 09 en el PDF COM30_Taller09_Iglesias.pdf: tabla B, tabla C y capturas de
 F12 > Red del POST 201 (C8) y del GET 404 (C7).
+
+
+## Taller 10 - Inventario con acceso restringido
+
+Ruta /taller10 cargada con loadChildren y dos rutas hijas: /taller10/ingreso y
+/taller10/inventario. El inventario de groceries solo se muestra con una sesion iniciada en
+https://dummyjson.com/auth. Angular 22, componentes standalone, signals, Reactive Forms,
+HttpInterceptorFn, CanActivateFn y httpResource.
+
+### Arquitectura
+
+- src/app/taller10/sesion.service.ts tiene una signal privada con la sesion completa y expone
+  usuario, token y estaAutenticado como computed. iniciar() hace POST /auth/login y guarda en
+  localStorage; cerrar() borra la signal y la entrada de localStorage.
+- src/app/taller10/sesion.interceptor.ts agrega Authorization: Bearer solo a las peticiones
+  /auth/ distintas de /auth/login. Si una ruta protegida responde 401, cierra la sesion y navega
+  a /taller10/ingreso con el mensaje del servidor.
+- src/app/taller10/sesion.guard.ts es un CanActivateFn: sin sesion devuelve un UrlTree a
+  /taller10/ingreso con ?volver=. Con sesion devuelve true.
+- src/app/taller10/inventario.service.ts usa httpResource<ListaInventario> con la URL
+  /auth/products/category/groceries?limit=0&select=title,price,stock. total y reponer
+  (stock < 10) son computed. El servicio se provee en el componente para que cada entrada al
+  inventario haga una peticion nueva.
+- src/app/taller10/ingreso usa Reactive Forms: usuario obligatorio, clave obligatoria de 6 o
+  mas caracteres y boton deshabilitado mientras el formulario es invalido. El 400 muestra el
+  mensaje del servidor y el 200 navega a ?volver= o a /taller10/inventario.
+- src/app/taller10/inventario muestra el nombre del usuario, el boton Salir, los estados de
+  carga/error/vacio/datos, 27 productos y el contador Reponer.
+
+### Endpoints verificados
+
+| Operacion | Peticion | Respuesta |
+| --- | --- | --- |
+| Ingreso | POST https://dummyjson.com/auth/login {username,password,expiresInMins} | 200 con usuario y tokens; 400 {"message":"Invalid credentials"} |
+| Inventario | GET https://dummyjson.com/auth/products/category/groceries?limit=0&select=title,price,stock con Authorization | 200 con 27 productos |
+| Sin token | La misma sin Authorization | 401 {"message":"Access Token is required"} |
+| Token vencido | La misma con un token expirado | 401 {"message":"Token Expired!"} |
+
+### Tabla B - Resultados obtenidos
+
+| Caso | Accion | Obtenido |
+| --- | --- | --- |
+| C1 | Sin sesion, abrir /taller10/inventario | Redirige a /taller10/ingreso?volver=%2Ftaller10%2Finventario; 0 peticiones a /auth/products |
+| C2 | emilys con 12345 y luego 123456 | Con 5 caracteres el boton sigue disabled y no sale POST; con 6 se habilita y el formulario queda valido |
+| C3 | emilys / 123456 | POST /auth/login 400; cuerpo {"message":"Invalid credentials"}; mensaje visible y sigue en ingreso |
+| C4 | emilys / emilyspass | 200; cabecera con Emily Johnson; navega a /taller10/inventario |
+| C5 | Inventario | GET 200 con Authorization: Bearer eyJhbGciOiJIU...; 27 productos; Reponer 3: Apple (8), Eggs (9), Green Chili Pepper (3); Cooking Oil (10) no entra |
+| C6 | F5 en /taller10/inventario | La sesion sigue en localStorage; 27 productos sin volver a ingresar |
+| C7 | Encabezados del POST /auth/login | Sin Authorization; solo content-type, accept, origin y referer |
+| C8 | Salir y abrir /taller10/inventario | localStorage queda null; redirige a ingreso con ?volver= como C1 |
+| C9 | expiresInMins: 1 y recargar despues del minuto | GET 401 {"message":"Token Expired!"}; sesion cerrada; ingreso con el mensaje visible |
+| C10 | michaelw / michaelwpass | Cabecera Michael Williams; 27 productos; Reponer 3 con los mismos productos |
+
+### Compilacion de produccion
+
+npx ng build termina sin errores. Salida: dist/com30-taller07-iglesias/browser/.
+Initial total: 373.75 kB raw (97.41 kB estimados de transferencia).
+Los chunks diferidos incluyen ingreso (6.16 kB), inventario (6.66 kB) y taller10-routes.
+
+### Evidencias
+
+- evidencias/C5_red_200.png: GET 200, Authorization Bearer y los 27 productos con Reponer 3.
+- evidencias/C9_red_401.png: GET 401 Token Expired! y el mensaje visible en el ingreso.
+- evidencias/C5_inventario_200.png y evidencias/C9_ingreso_401.png: capturas completas.
+
+### Enlace del repositorio
+
+https://github.com/Iryuu1/COM30-Taller07-Iglesias
